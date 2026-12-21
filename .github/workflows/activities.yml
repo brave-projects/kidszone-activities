@@ -1,0 +1,119 @@
+# Checks submissions and publishes the site.
+#
+# Safety rules. Keep them when changing this file:
+# - Submissions come from outside BRAVE. pull_request_target always uses the
+#   main branch's copy of this file and of tools/, so a submission cannot change
+#   its own checks. Submitted files are only read, never run.
+# - Text from a submission reaches a step through env, never through ${{ }}
+#   inside a script.
+# - Each job has only the permissions it needs, and there are no secrets.
+name: Activities
+
+on:
+  push:
+    branches: [main]
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    name: check
+    if: github.event_name == 'pull_request_target' && github.event.action != 'closed'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      activity: ${{ steps.check.outputs.activity }}
+      report: ${{ steps.check.outputs.report }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the submission
+        id: check
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --no-tags --quiet origin "$HEAD"
+          python3 tools/submission.py "$(git rev-parse HEAD)" "$HEAD" "$RUNNER_TEMP/submission"
+
+  # Always builds everything: the approved activities on main, plus a review
+  # copy of each open submission that passes the checks.
+  publish:
+    name: publish
+    needs: check
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: publish
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      address: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test the tools
+        run: python3 -m unittest discover -s tests
+      - name: Build the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr list --repo "$GITHUB_REPOSITORY" --base main --state open --limit 50 --json number,headRefOid,author > "$RUNNER_TEMP/submissions.json"
+          python3 tools/build.py --submissions "$RUNNER_TEMP/submissions.json"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+      - name: Publish
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Tells the submitter the result, in one comment that is updated each time.
+  comment:
+    name: comment
+    needs: [check, publish]
+    if: ${{ !cancelled() && (needs.check.result == 'success' || needs.check.result == 'failure') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment on the submission
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          RESULT: ${{ needs.check.result }}
+          PUBLISHED: ${{ needs.publish.result }}
+          ADDRESS: ${{ needs.publish.outputs.address }}
+          ACTIVITY: ${{ needs.check.outputs.activity }}
+          REPORT: ${{ needs.check.outputs.report }}
+        run: |
+          version="${HEAD:0:7}"
+          if [ "$RESULT" != success ]; then
+            printf 'Please fix these, then send the changes to this same submission. It is checked again by itself.\n\n%s\n\nVersion `%s`.\n' "${REPORT:-- The checks could not run. Please tell BRAVE.}" "$version" > comment.md
+          elif [ "$PUBLISHED" != success ]; then
+            printf 'All checks passed for version `%s`, but the review copy could not be published. BRAVE: open the Actions tab and choose "Re-run failed jobs".\n' "$version" > comment.md
+          else
+            printf 'All checks passed. Review copy for BRAVE to try (nothing is saved from it):\n\n%s\n\nVersion `%s`. A changed version gets a new link and must be reviewed again.\n' "${ADDRESS%/}/review/$NUMBER-$version/activities/$ACTIVITY/" "$version" > comment.md
+          fi
+          gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file comment.md --edit-last --create-if-none

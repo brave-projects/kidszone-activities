@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send a Secret Message</title>
+<style>
+@font-face{font-family:Lato;font-weight:400;font-display:swap;src:url(../../fonts/lato-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Lato;font-weight:700 900;font-display:swap;src:url(../../fonts/lato-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Montserrat;font-weight:400 800;font-display:swap;src:url(../../fonts/montserrat-variable-latin.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#151a3d;--mute:#4a5180;--hero:#2448d8;--sun:#ffd23f;--coral:#ff5a4e;--soft:#f0f3ff;--line:#d5dcf8;--good:#11734a;--bad:#b8322a}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1638;--ink:#eef1ff;--mute:#aeb7e4;--hero:#1a2c8a;--soft:#16204f;--line:#2c3a7a;--good:#62e3a6;--bad:#ff8f86}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lato,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,sans-serif;font-weight:600;line-height:1.08;margin:0 0 .4em}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+button,input{font:inherit}
+button{min-height:46px;padding:0 22px;border:0;border-radius:12px;background:var(--hero);color:#fff;font-weight:800;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--coral);outline-offset:2px}
+input[type=text]{width:100%;min-height:48px;padding:10px 14px;font-size:17px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.fb{min-height:1.5em;margin:10px 0 0;font-weight:800}.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:#fff;padding:28px 0 36px}
+.hero .wrap{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:780px){.hero .wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.tag{display:inline-block;background:var(--sun);color:#151a3d;font-weight:800;font-size:14px;padding:4px 12px;border-radius:99px;margin-bottom:14px}
+.back{display:inline-block;padding:10px 0;margin-bottom:6px;color:#fff;font-weight:800}
+.back:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hero h1{font-size:clamp(38px,6vw,56px);color:#fff}
+.hero p{font-size:19px;max-width:32em;color:#e6ebff;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0;list-style:none}
+.facts li{background:rgba(255,255,255,.15);padding:6px 12px;border-radius:10px;font-size:15px;font-weight:700}
+.wheelbox{display:grid;justify-items:center;gap:8px}
+#wheel{width:min(100%,360px);height:auto;display:block}
+#wheel text{font-family:Montserrat,sans-serif;font-weight:600;text-anchor:middle}
+#inner{transition:transform .45s ease;transform-box:view-box;transform-origin:150px 150px}
+.keyrow{display:flex;align-items:center;gap:12px;width:min(100%,360px);font-weight:800;border-radius:12px}
+.keyrow input{flex:1;height:44px}
+.hero .keyrow input{accent-color:var(--sun)}
+.cap{font-size:14px;color:#d4dcff;text-align:center;max-width:22em;margin:0}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <a class="back" href="https://braveprojects.org/kids-zone/middle-school/">← Back to KidsZone</a><br>
+      <span class="tag">KidsZone · Middle School</span>
+      <h1>Send a Secret Message</h1>
+      <p>Spies, generals and your phone all use secret codes. Learn the code Julius Caesar used over 2,000 years ago, then crack a hidden message.</p>
+      <ul class="facts"><li>Grades 6 to 8</li><li>15 minutes</li><li>No materials needed</li><li>Works on any phone</li></ul>
+    </div>
+    <div class="wheelbox">
+      <svg id="wheel" viewBox="0 0 300 300" role="img" aria-label="Cipher wheel. The outer ring is the normal alphabet. The inner ring shows the coded letter for each one."></svg>
+      <label class="keyrow">Key <span class="kout">3</span><input class="keyctl" type="range" min="1" max="25" value="3" aria-label="Key"></label>
+      <p class="cap">Outer ring: normal letter. Inner ring: coded letter. Slide to change the key.</p>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding:12px 0 24px}
+.step{display:grid;grid-template-columns:46px minmax(0,1fr);gap:16px;padding:28px 0;border-bottom:2px solid var(--line)}
+.num{width:44px;height:44px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font:600 22px Montserrat,sans-serif}
+.step h2{font-size:clamp(26px,4vw,32px)}
+.step p{margin:0 0 10px;max-width:40em}
+.tiles{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.tiles b{display:grid;place-items:center;width:44px;height:52px;border-radius:10px;background:var(--soft);border:2px solid var(--line);font:600 24px Montserrat,sans-serif}
+.tiles b.c{background:var(--sun);border-color:var(--sun);color:#151a3d}
+.tiles i{font-style:normal;color:var(--mute);font-weight:800;padding:0 4px}
+.note{background:var(--soft);border-radius:14px;padding:14px 16px;max-width:40em}
+.box{background:var(--soft);border-radius:16px;padding:18px;margin-top:14px;display:grid;gap:14px}
+.box .keyrow{width:100%;max-width:420px}
+.box .keyrow input{accent-color:var(--hero)}
+.big{font:600 clamp(24px,5vw,34px)/1.2 Montserrat,sans-serif;letter-spacing:.06em;overflow-wrap:anywhere;margin:0}
+.lbl{font-size:15px;font-weight:800;color:var(--mute);margin:0 0 4px}
+.secret{background:#151a3d;color:var(--sun);border-radius:16px;padding:18px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row input{flex:1 1 220px}
+.opts{display:grid;gap:10px;margin-top:12px;max-width:520px}
+.opts label{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;cursor:pointer;font-weight:700}
+.opts input{width:22px;height:22px;accent-color:var(--hero)}
+.done{display:none;background:var(--good);color:var(--bg);border-radius:16px;padding:16px 18px;margin-top:12px;font-weight:800}
+.done.on{display:block}
+</style>
+<main class="wrap">
+
+  <section class="step">
+    <div class="num">1</div>
+    <div>
+      <h2>How the code works</h2>
+      <p>Pick a number called the <strong>key</strong>. Move every letter forward that many places in the alphabet. With a key of 3, A becomes D and B becomes E. When you pass Z, start again at A.</p>
+      <div class="tiles" aria-label="CAT with key 3 becomes FDW"><b>C</b><b>A</b><b>T</b><i>key 3</i><b class="c">F</b><b class="c">D</b><b class="c">W</b></div>
+      <p class="note"><strong>Why it matters:</strong> your phone uses much stronger codes, called <strong>encryption</strong>, to keep your messages and passwords private.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">2</div>
+    <div>
+      <h2>Try it: code a word</h2>
+      <p>Type a word or a short message, not your name. Move the key and watch it change.</p>
+      <div class="box">
+        <div><p class="lbl"><label for="msg">Your message</label></p><input id="msg" type="text" value="HELLO" maxlength="60" autocomplete="off"></div>
+        <label class="keyrow">Key <span class="kout">3</span><input class="keyctl" type="range" min="1" max="25" value="3" aria-label="Key"></label>
+        <div><p class="lbl">Coded message</p><p class="big" id="out"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">3</div>
+    <div>
+      <h2>Crack the code</h2>
+      <p>We intercepted this message. Nobody told us the key, but we know it is a number from 1 to 5.</p>
+      <div class="secret"><p class="lbl" style="color:#cfd6ff">Secret message</p><p class="big">OZXY PJJU GZNQINSL</p></div>
+      <div class="box">
+        <label class="keyrow">Try key <span class="kout">3</span><input class="keyctl" type="range" min="1" max="25" value="3" aria-label="Key to try"></label>
+        <div><p class="lbl">Decoded with this key</p><p class="big" id="trial"></p></div>
+        <div><p class="lbl"><label for="answer">What does the message say?</label></p>
+          <div class="row"><input id="answer" type="text" autocomplete="off" placeholder="Type the decoded message"><button id="check" type="button">Check</button></div>
+          <p class="fb" id="ansFb" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="note" style="margin-top:14px"><strong>Did you know?</strong> Trying every key until one works is called a <strong>brute force attack</strong>. Caesar's code has only 25 keys, so it is easy to crack. Modern encryption has more possible keys than there are grains of sand on Earth.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">4</div>
+    <div>
+      <h2>Quick question</h2>
+      <p>Why do messaging apps scramble your messages before sending them?</p>
+      <div class="opts" role="radiogroup" aria-label="Quick question">
+        <label><input type="radio" name="q" value="a"> To make messages send faster</label>
+        <label><input type="radio" name="q" value="b"> So only the right person can read them</label>
+        <label><input type="radio" name="q" value="c"> To use less phone battery</label>
+      </div>
+      <p class="fb" id="qFb" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="step" style="border-bottom:0">
+    <div class="num">5</div>
+    <div>
+      <h2>Finish and get credit</h2>
+      <p>Type the student code your teacher gave you. Never type your name.</p>
+      <div class="row" style="max-width:520px"><input id="code" type="text" maxlength="20" autocomplete="off" placeholder="Example: LIN-7K42" aria-label="Student code"><button id="finish" type="button">I'm done!</button></div>
+      <p class="fb" id="finFb" aria-live="polite"></p>
+      <div class="done" id="done" aria-live="polite"></div>
+      <p class="note" style="margin-top:14px"><strong>Bonus challenge:</strong> code a message in step 2, send it to a friend with the key, and see if they can read it.</p>
+    </div>
+  </section>
+
+</main>
+
+<style>
+.about{padding:36px 0 48px}
+.about h2{font-size:clamp(24px,3.5vw,30px)}
+.about ul{margin:0;padding-left:1.2em}.about li{margin-bottom:6px}
+</style>
+<section class="about">
+  <div class="wrap">
+    <div>
+      <h2>For educators</h2>
+      <ul>
+        <li><strong>Students learn</strong> how a substitution code works, how to solve a problem by testing options, and why encryption protects them online.</li>
+        <li><strong>Subjects:</strong> computer science and math patterns.</li>
+        <li><strong>Format:</strong> learn, try, challenge, quick check, finish.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script src="../../brave-finish.js"></script>
+<script>
+{
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ', SECRET='OZXY PJJU GZNQINSL', ANSWER='JUSTKEEPBUILDING', STEP=360/26;
+const $=id=>document.getElementById(id);
+const shift=(s,k)=>s.replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode(((c.charCodeAt(0)-b+k)%26+26)%26+b)});
+const S={msg:'HELLO',key:3,ans:'',q:'',first:'',code:'',solved:false,sent:false};
+
+const ring=(r,y,fill,cls)=>A.split('').map((c,i)=>`<text transform="rotate(${(i*STEP).toFixed(2)} 150 150)" x="150" y="${y}" font-size="${cls}" fill="${fill}">${c}</text>`).join('');
+$('wheel').innerHTML=
+  `<circle cx="150" cy="150" r="147" fill="#ffffff" stroke="#151a3d" stroke-width="3"/>`+
+  ring(0,30,'#151a3d',18)+
+  `<g id="inner"><circle cx="150" cy="150" r="106" fill="#ffd23f" stroke="#151a3d" stroke-width="2"/>${ring(0,72,'#151a3d',17)}</g>`+
+  `<rect x="133" y="7" width="34" height="74" rx="11" fill="none" stroke="#ff5a4e" stroke-width="4"/>`+
+  `<circle cx="150" cy="150" r="44" fill="#ff5a4e"/>`+
+  `<text x="150" y="143" font-size="15" fill="#ffffff">KEY</text>`+
+  `<text id="kv" x="150" y="172" font-size="28" fill="#ffffff">3</text>`;
+
+function render(){
+  document.querySelectorAll('.keyctl').forEach(r=>{if(+r.value!==S.key)r.value=S.key});
+  document.querySelectorAll('.kout').forEach(o=>o.textContent=S.key);
+  $('inner').style.transform=`rotate(${-S.key*STEP}deg)`;
+  $('kv').textContent=S.key;
+  $('out').textContent=shift(S.msg,S.key)||' ';
+  $('trial').textContent=shift(SECRET,-S.key);
+}
+function fb(id,text,ok){const e=$(id);e.textContent=text;e.className='fb '+(ok?'ok':'no')}
+function checkAnswer(){
+  S.ans=$('answer').value;
+  S.solved=S.ans.toUpperCase().replace(/[^A-Z]/g,'')===ANSWER;
+  fb('ansFb',S.solved?'You cracked it! The key was 5. The message says: JUST KEEP BUILDING.':'Not yet. Try a different key and read the decoded line out loud.',S.solved);
+}
+function quiz(){
+  if(!S.q)return;
+  fb('qFb',S.q==='b'?'Correct! Encryption scrambles a message so only the person with the key can read it.':'Not quite. Think about why a spy would use a secret code.',S.q==='b');
+}
+function finish(){
+  S.code=$('code').value.trim();
+  if(!S.solved)return fb('finFb','Crack the secret message in step 3 first.',false);
+  if(!S.q)return fb('finFb','Answer the quick question in step 4 first.',false);
+  if(!S.code)return fb('finFb','Type your student code so your teacher can see you finished.',false);
+  if(S.sent)return;
+  S.sent=true;$('finish').disabled=true;$('finFb').textContent='Saving…';$('finFb').className='fb';
+  braveFinish({activity:'secret-message',code:S.code,challenge:'solved',quiz:S.first==='b'?'correct':'incorrect'}).then(r=>{
+    S.sent=r.saved;$('finish').disabled=r.saved;
+    if(!r.saved)return fb('finFb',r.message,false);
+    $('finFb').textContent='';$('done').textContent=r.message;$('done').classList.add('on');
+  });
+}
+
+document.querySelectorAll('.keyctl').forEach(r=>r.addEventListener('input',e=>{S.key=+e.target.value;render()}));
+$('msg').addEventListener('input',e=>{S.msg=e.target.value;render()});
+$('check').addEventListener('click',checkAnswer);
+$('answer').addEventListener('keydown',e=>{if(e.key==='Enter')checkAnswer()});
+document.querySelectorAll('input[name=q]').forEach(r=>r.addEventListener('change',e=>{S.q=e.target.value;if(!S.first)S.first=S.q;/* The first answer is the one saved. */quiz()}));
+$('code').addEventListener('input',e=>{S.code=e.target.value});
+$('finish').addEventListener('click',finish);
+
+// Opened from KidsZone: go back to that page, at the same scroll position.
+document.querySelector('.back').addEventListener('click',e=>{
+  if(document.referrer.startsWith(braveSite)&&history.length>1){e.preventDefault();history.back()}
+});
+render();
+}
+</script>
+</body>
+</html>

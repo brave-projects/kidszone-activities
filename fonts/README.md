@@ -1,0 +1,1 @@
+Montserrat (Copyright 2011 The Montserrat Project Authors, https://github.com/JulietaUla/Montserrat) and Lato (Copyright 2010-2014 tyPoland Lukasz Dziedzic, with Reserved Font Name "Lato"), under the SIL Open Font License 1.1: https://openfontlicense.org

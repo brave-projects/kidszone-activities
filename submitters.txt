@@ -1,0 +1,2 @@
+# GitHub usernames of the people who may submit activities, one per line.
+# Submissions from anyone else are refused and get no review copy.
