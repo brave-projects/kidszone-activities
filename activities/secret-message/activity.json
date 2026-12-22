@@ -1,7 +1,7 @@
 {
   "title": "Send a Secret Message",
   "summary": "Turn a cipher wheel, code a word and crack a hidden message.",
-  "age": "middle-school",
+  "age": "Middle School",
   "subjects": ["Computer science", "Math"],
   "minutes": 15,
   "image": "thumbnail.svg"
